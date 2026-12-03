@@ -31,6 +31,16 @@ app.set('trust proxy', 1);
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
 
+// Ensure MongoDB is connected before handling any /api route (critical for Vercel serverless)
+app.use('/api', async (req, res, next) => {
+  try {
+    await ensureDbConnected();
+    next();
+  } catch (err) {
+    res.status(500).json({ error: 'Database connection failed', details: err.message });
+  }
+});
+
 // API Routes
 app.get('/api/health', (req, res) => {
   res.json({
@@ -160,22 +170,19 @@ let connectPromise = null;
 async function ensureDbConnected() {
   if (mongoose.connection.readyState === 1) return;
   if (!connectPromise) {
-    connectPromise = mongoose.connect(MONGODB_URI).then(async () => {
-      console.log('Connected to MongoDB');
-      await seedDefaultsIfEmpty();
-    });
+    connectPromise = mongoose
+      .connect(MONGODB_URI)
+      .then(async () => {
+        console.log('Connected to MongoDB');
+        await seedDefaultsIfEmpty();
+      })
+      .catch((err) => {
+        connectPromise = null;
+        throw err;
+      });
   }
   await connectPromise;
 }
-
-app.use('/api', async (req, res, next) => {
-  try {
-    await ensureDbConnected();
-    next();
-  } catch (err) {
-    res.status(500).json({ error: 'Database connection failed' });
-  }
-});
 
 // Connect & listen only when run directly (local dev); export app for Vercel serverless
 if (require.main === module) {

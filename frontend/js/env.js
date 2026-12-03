@@ -1,6 +1,6 @@
 // Auto-generated from frontend/.env (or Vercel Environment Variables)
 window.__ENV__ = {
-  API_BASE_URL: "https://anishur.vercel.app"
+  API_BASE_URL: "https://portfolio-gamma-bice-29.vercel.app"
 };
 
 window.getApiBase = function () {

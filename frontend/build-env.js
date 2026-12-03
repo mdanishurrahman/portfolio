@@ -24,7 +24,7 @@ const apiBaseUrl =
   process.env.NEXT_PUBLIC_API_URL ||
   process.env.VITE_API_URL ||
   fileEnv.API_BASE_URL ||
-  'https://anishur.vercel.app';
+  'https://portfolio-gamma-bice-29.vercel.app';
 
 const out = `// Auto-generated from frontend/.env (or Vercel Environment Variables)
 window.__ENV__ = {
